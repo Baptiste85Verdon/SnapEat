@@ -17,7 +17,7 @@ export default function LoginScreen({ navigation }) {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      navigation.navigate('Home');
+      navigation.navigate('Main');
     } catch (error) {
       const messages = {
         'auth/user-not-found': 'Aucun compte avec cet email.',

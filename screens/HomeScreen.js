@@ -1,5 +1,6 @@
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { getNutritionalInfo, recognizeFood } from '../services/logmealApi';
 
 async function compressImage(uri) {
@@ -39,7 +41,7 @@ async function translateToFrench(names) {
   return results;
 }
 
-export default function HomeScreen() {
+export default function HomeScreen({ navigation }) {
   const [image, setImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [foods, setFoods] = useState([]);
@@ -110,15 +112,24 @@ export default function HomeScreen() {
     }
   }
 
+  function goToAddMeal() {
+    navigation.navigate('AddMeal', { foods, totals, occasion, imageUri: image });
+  }
+
+  const analyseDone = !loading && foods.length > 0;
+
   return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F9F9F9' }} edges={['top']}>
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Scanner un repas</Text>
 
       <View style={styles.buttonRow}>
         <TouchableOpacity style={styles.btn} onPress={() => pickImage(true)}>
+          <Ionicons name="camera-outline" size={18} color="#fff" style={{ marginRight: 6 }} />
           <Text style={styles.btnText}>Photo</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.btn, styles.btnSecondary]} onPress={() => pickImage(false)}>
+          <Ionicons name="images-outline" size={18} color="#fff" style={{ marginRight: 6 }} />
           <Text style={styles.btnText}>Galerie</Text>
         </TouchableOpacity>
       </View>
@@ -134,7 +145,7 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {!loading && foods.length > 0 && (
+      {analyseDone && (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <Text style={styles.cardTitle}>Aliments détectés</Text>
@@ -167,10 +178,19 @@ export default function HomeScreen() {
         </View>
       )}
 
+      {/* ── Ajouter au calendrier ── */}
+      {analyseDone && (
+        <TouchableOpacity style={styles.calendarBtn} onPress={goToAddMeal} activeOpacity={0.85}>
+          <Ionicons name="calendar-outline" size={20} color="#fff" />
+          <Text style={styles.calendarBtnText}>Ajouter au calendrier</Text>
+        </TouchableOpacity>
+      )}
+
       {!loading && !image && (
         <Text style={styles.hint}>Prends ou choisis une photo de ton repas pour l'analyser.</Text>
       )}
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -205,9 +225,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   btn: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#FF6B35',
     paddingVertical: 12,
-    paddingHorizontal: 28,
+    paddingHorizontal: 24,
     borderRadius: 12,
   },
   btnSecondary: {
@@ -314,6 +336,26 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#888',
     marginTop: 4,
+  },
+  calendarBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    width: '100%',
+    backgroundColor: '#1A1A2E',
+    paddingVertical: 16,
+    borderRadius: 14,
+    marginBottom: 16,
+    shadowColor: '#1A1A2E',
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  calendarBtnText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 16,
   },
   hint: {
     color: '#AAA',
