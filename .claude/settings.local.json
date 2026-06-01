@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//d/Projet CDA/**)",
+      "Bash(npx create-expo-app@latest Snapeat --template blank)",
+      "Bash(Get-ChildItem D:\\\\Projet CDA\\\\Snapeat *)",
+      "Bash(npx create-expo-app@latest . --template blank --yes)",
+      "Bash(npx create-expo-app@latest SnapeatTemp --template blank)",
+      "Bash(cp -r \"D:/Projet CDA/SnapeatTemp/.\" \"D:/Projet CDA/Snapeat/\")",
+      "Bash(rm -rf \"D:/Projet CDA/SnapeatTemp\")",
+      "Bash(npm install *)",
+      "Bash(npm ls *)",
+      "Bash(npx expo *)"
+    ]
+  }
+}
